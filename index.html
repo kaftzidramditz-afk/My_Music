@@ -28,17 +28,17 @@
         .app-container {
             display: flex;
             flex: 1;
-            height: calc(100vh - 90px);
+            height: calc(100vh - 110px); /* מרווח לנגן למטה */
         }
 
-        /* Sidebar */
+        /* Sidebar - נעלם במובייל */
         .sidebar {
-            width: 260px;
+            width: 240px;
             background-color: var(--black);
             padding: 20px 10px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
 
         .nav-item {
@@ -48,23 +48,22 @@
             padding: 10px 20px;
             transition: 0.3s;
             cursor: pointer;
+            white-space: nowrap;
         }
 
-        .nav-item:hover {
-            color: var(--text-white);
-        }
+        .nav-item:hover { color: var(--text-white); }
 
         /* Main Content */
         .main-content {
             flex: 1;
             background: linear-gradient(to bottom, var(--dark-blue) 0%, var(--black) 100%);
-            padding: 40px;
+            padding: 20px;
             overflow-y: auto;
         }
 
-        h1 { font-size: 3rem; margin-bottom: 30px; }
+        h1 { font-size: 2.5rem; margin-bottom: 20px; }
 
-        /* Table Style Playlist */
+        /* Table */
         .playlist-container {
             width: 100%;
             border-collapse: collapse;
@@ -76,67 +75,85 @@
             text-align: right;
             padding: 10px;
             font-size: 0.8rem;
-            text-transform: uppercase;
         }
 
-        .song-row {
-            transition: background 0.2s;
-            cursor: pointer;
-        }
-
-        .song-row:hover {
-            background-color: rgba(255,255,255,0.1);
-        }
-
-        .song-row td {
-            padding: 12px 10px;
-        }
-
-        .song-name {
-            font-weight: 500;
-        }
-
-        .active-song {
-            color: var(--yellow);
-        }
+        .song-row td { padding: 12px 10px; }
+        .song-row { cursor: pointer; transition: 0.2s; }
+        .song-row:hover { background-color: rgba(255,255,255,0.1); }
+        .active-song { color: var(--yellow); }
 
         /* Player Bar */
         .player-bar {
-            height: 90px;
-            background-color: #181818;
+            height: 110px;
+            background-color: #121212;
             border-top: 1px solid #282828;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 0 20px;
-            z-index: 10;
+            padding: 10px 20px;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         audio {
             width: 100%;
-            max-width: 700px;
+            max-width: 600px;
             height: 35px;
-            /* הפיכת הנגן לצבעים שלנו */
             filter: invert(100%) sepia(100%) saturate(500%) hue-rotate(10deg) brightness(1.2);
         }
 
         .now-playing {
-            font-size: 0.9rem;
-            margin-bottom: 5px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
             color: var(--yellow);
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
+        /* --- התאמות למובייל (מסכים קטנים) --- */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column; /* תוכן אחד מתחת לשני */
+            }
+
+            .sidebar {
+                width: 100%;
+                flex-direction: row; /* תפריט אופקי למעלה */
+                padding: 10px;
+                overflow-x: auto;
+                gap: 5px;
+                height: 60px;
+            }
+
+            .nav-item {
+                padding: 5px 10px;
+                font-size: 0.9rem;
+            }
+
+            h1 { font-size: 1.8rem; }
+
+            /* הסתרת עמודת "אלבום" במובייל כדי לחסוך מקום */
+            .album-col { display: none; }
+            
+            .main-content {
+                padding: 15px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="app-container">
     <div class="sidebar">
-        <div class="nav-item" style="color: white; font-size: 1.5rem; margin-bottom: 20px;">My Music</div>
+        <div class="nav-item" style="color: white; font-size: 1.2rem;">My Music</div>
         <div class="nav-item">🏠 בית</div>
-        <div class="nav-item">🔍 חיפוש</div>
-        <div class="nav-item">📚 הספרייה שלך</div>
+        <div class="nav-item">📚 ספרייה</div>
     </div>
 
     <div class="main-content">
@@ -145,50 +162,42 @@
         <table class="playlist-container">
             <thead>
                 <tr>
-                    <th class="playlist-header" style="width: 50px;">#</th>
-                    <th class="playlist-header">שם השיר</th>
-                    <th class="playlist-header">אלבום</th>
+                    <th class="playlist-header" style="width: 30px;">#</th>
+                    <th class="playlist-header">שיר</th>
+                    <th class="playlist-header album-col">אלבום</th>
                 </tr>
             </thead>
-            <tbody id="playlistBody">
-                </tbody>
+            <tbody id="playlistBody"></tbody>
         </table>
     </div>
 </div>
 
 <div class="player-bar">
-    <div class="now-playing" id="currentTitle">בחר שיר להשמעה</div>
-    <audio id="audioPlayer" controls>
-        הדפדפן שלך לא תומך בנגן.
-    </audio>
+    <div class="now-playing" id="currentTitle">בחר שיר</div>
+    <audio id="audioPlayer" controls></audio>
 </div>
 
 <script>
-    // --- כאן אתה מוסיף שירים חדשים בעתיד ---
-    // פשוט תכתוב את שם הקובץ בתוך הגרשיים
-  const songs = [
-    "music7.mp3",
-    "music8.mp3"
-];
+    const songs = [
+        "music7.mp3",
+        "music8.mp3"
+    ];
 
     const playlistBody = document.getElementById('playlistBody');
     const audioPlayer = document.getElementById('audioPlayer');
     const currentTitle = document.getElementById('currentTitle');
 
-    // פונקציה ליצירת הרשימה על המסך
     function loadPlaylist() {
         playlistBody.innerHTML = "";
         songs.forEach((song, index) => {
             const row = document.createElement('tr');
             row.className = 'song-row';
-            
-            // הורדת הסיומת MP3 לצורך התצוגה
             const displayName = song.replace('.mp3', '');
 
             row.innerHTML = `
                 <td style="color: #b3b3b3;">${index + 1}</td>
                 <td class="song-name">${displayName}</td>
-                <td style="color: #b3b3b3;">My Collection</td>
+                <td class="album-col" style="color: #b3b3b3;">My Collection</td>
             `;
 
             row.onclick = () => playSong(song, displayName, row);
@@ -197,19 +206,13 @@
     }
 
     function playSong(fileName, displayName, element) {
-        // טעינת הקובץ מתיקיית music כפי שביקשת
         audioPlayer.src = `music/${fileName}`;
         audioPlayer.play();
-        
-        // עדכון טקסט
         currentTitle.innerText = `מנגן כעת: ${displayName}`;
-
-        // עיצוב שורה פעילה
         document.querySelectorAll('.song-row').forEach(r => r.classList.remove('active-song'));
         element.classList.add('active-song');
     }
 
-    // הפעלת הטעינה הראשונית
     loadPlaylist();
 </script>
 
